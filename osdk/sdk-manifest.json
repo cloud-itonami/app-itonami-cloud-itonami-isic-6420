@@ -1,0 +1,82 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-isic-642-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiCloudItonamiIsic6420",
+  "ontologySha256": "4976b0dee301f8f3b7443a96afd43578c2faf418bd5dcfbaa1a9dd89e2ee84fc",
+  "ontologyMetadataSha256": "ad439b561c818700238611fdce283e9e821868fa72eb9d58561f59b73b80bced",
+  "sdkTreeSha256": "134b84f92ac9be87002625280d3f66dec17f30aa7933b954fbbbc1ee63dbfa0c",
+  "fileCount": 18,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "b3f2ce99f3d0d2dd23a17a6749e0d1f71be07f338cb38ca0b121e9b6fe03ef7e"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "55a87a627c1993a95ba6e4aa04be60d7dab701f3560a1de206f05514d40fb7cf"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "f4acf73b8dc374940d3898a69340ae5947bd423416d58c444beb482a098f6f0b"
+    },
+    {
+      "path": "sdk/ontology/actions/approveDistributionDisbursement.ts",
+      "sha256": "54a1daad7a0cd60d36761e8fc02443c2784921ea913adfaf8515c71ae011719a"
+    },
+    {
+      "path": "sdk/ontology/actions/fileOwnershipStructureDisclosure.ts",
+      "sha256": "8ab6b3b04338205a099db37258b80aa0d7ea50b85012ee930b16901ab0cc3f4d"
+    },
+    {
+      "path": "sdk/ontology/actions/performBeneficialOwnershipScreening.ts",
+      "sha256": "596790e2d3d9fc7254aa3eaa21268e10239c6f4727b20d7658e37fc4199ca717"
+    },
+    {
+      "path": "sdk/ontology/actions/recordOwnershipStructureChange.ts",
+      "sha256": "bb0d232de45edd909058f1350429211574c7d406286d4c19a254ee7d13f1f7c1"
+    },
+    {
+      "path": "sdk/ontology/actions/registerSubsidiaryEquityPosition.ts",
+      "sha256": "2a7b963b294af98fa48445e5d907efc8e4caebcb63bc698cf0e91cd8de80158b"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "6ec67452d52c0a7b139396d6ee515dba37e38eb4262b8bec281102fa173237c2"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "d3ca3178a00810497c6ef487a428659161f6785afe3d072e57dc0fbf809be2a5"
+    },
+    {
+      "path": "sdk/ontology/objects/BeneficialOwnershipVerification.ts",
+      "sha256": "ba9a4dba5e83a934a45772d9ccd3419e809944d09c8258e61cd1ab01ff57f281"
+    },
+    {
+      "path": "sdk/ontology/objects/DistributionDisbursement.ts",
+      "sha256": "2041243ff30d1856d4289966412082575c520741300697dea3476b5f7a341259"
+    },
+    {
+      "path": "sdk/ontology/objects/OwnershipStructureChange.ts",
+      "sha256": "670f9125af73793ebd473d61ad5c584e997dd2c8ae9a7a17278f6d44b9072fda"
+    },
+    {
+      "path": "sdk/ontology/objects/OwnershipStructureDisclosure.ts",
+      "sha256": "b064da2bbe3899748f98b5889e3f10f08d9dab174f671538355436dd5d175906"
+    },
+    {
+      "path": "sdk/ontology/objects/SubsidiaryEquityPosition.ts",
+      "sha256": "96af09ba80976853d84193ebe227115b6752dfbf95513b877be678efb314ead8"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
