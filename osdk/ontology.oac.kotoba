@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-6420
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.holdingcompanystructure.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-6420")
+  (:iri-base "https://itonami.cloud/ns/holding-company-structure#")
+
+  (class :holding-company-structure/SubsidiaryEquityPosition
+    (:extends [:kotoba/Resource])
+    (:implements [:holding-company-structure/DomainGovernedArtifact])
+    (:primary-key :holding-company-structure/entityId)
+    (:required [:holding-company-structure/entityId :holding-company-structure/subsidiaryName :holding-company-structure/shareClass :holding-company-structure/ownershipPercentage :holding-company-structure/acquisitionDate :holding-company-structure/acquisitionCost :holding-company-structure/isPubliclyTraded])
+    (:invariant "Every SubsidiaryEquityPosition must be associated with at least one OwnershipStructureDisclosure that is marked isComplete.")
+    (:meaning "Enforces that every subsidiary equity position is linked to a valid ownership structure disclosure before being recognized in the ledger."))
+
+  (class :holding-company-structure/OwnershipStructureDisclosure
+    (:extends [:kotoba/Resource])
+    (:implements [:holding-company-structure/DomainGovernedArtifact])
+    (:primary-key :holding-company-structure/entityId)
+    (:required [:holding-company-structure/entityId :holding-company-structure/disclosureDate :holding-company-structure/disclosureLevel :holding-company-structure/ultimateBeneficialOwner :holding-company-structure/controlChainDepth :holding-company-structure/isComplete])
+    (:invariant "A DistributionDisbursement cannot be approved unless all associated BeneficialOwnershipVerification records have isVerified set to true.")
+    (:meaning "Prevents distribution disbursements from proceeding until all linked beneficial ownership verifications have passed screening."))
+
+  (class :holding-company-structure/BeneficialOwnershipVerification
+    (:extends [:kotoba/Resource])
+    (:implements [:holding-company-structure/DomainGovernedArtifact])
+    (:primary-key :holding-company-structure/entityId)
+    (:required [:holding-company-structure/entityId :holding-company-structure/verificationDate :holding-company-structure/screeningResult :holding-company-structure/thresholdPercentage :holding-company-structure/isVerified :holding-company-structure/reviewerNotes])
+    (:invariant "Every OwnershipStructureChange with requiresFiling set to true must have a linked OwnershipStructureDisclosure filed within 30 days of chang")
+    (:meaning "Ensures that any recorded ownership structure change triggers a corresponding disclosure update within the defined regulatory window."))
+
+  (class :holding-company-structure/DistributionDisbursement
+    (:extends [:kotoba/Resource])
+    (:implements [:holding-company-structure/DomainGovernedArtifact])
+    (:primary-key :holding-company-structure/entityId)
+    (:required [:holding-company-structure/entityId :holding-company-structure/disbursementDate :holding-company-structure/totalAmount :holding-company-structure/currencyCode :holding-company-structure/recipientCount :holding-company-structure/isApproved])
+    (:invariant "Every DistributionDisbursement must trace back through at least one BeneficialOwnershipVerification to confirm recipient eligibility.")
+    (:meaning "Maintains an immutable audit trail of all distribution disbursements linked to verified beneficial ownership records."))
+
+  (class :holding-company-structure/OwnershipStructureChange
+    (:extends [:kotoba/Resource])
+    (:implements [:holding-company-structure/DomainGovernedArtifact])
+    (:primary-key :holding-company-structure/entityId)
+    (:required [:holding-company-structure/entityId :holding-company-structure/changeDate :holding-company-structure/changeType :holding-company-structure/affectedEntityName :holding-company-structure/previousPercentage :holding-company-structure/newPercentage :holding-company-structure/requiresFiling])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An event record capturing any change in the ownership structure of the holding company or its subsidiaries."))
+
+  (relation :holding-company-structure/subsidiaryEquityPositionBelongsToDisclosure
+    (:from :holding-company-structure/SubsidiaryEquityPosition)
+    (:to :holding-company-structure/OwnershipStructureDisclosure)
+    (:foreign-key :holding-company-structure/entityId))
+
+  (relation :holding-company-structure/ownershipStructureDisclosureTriggersVerification
+    (:from :holding-company-structure/OwnershipStructureDisclosure)
+    (:to :holding-company-structure/BeneficialOwnershipVerification)
+    (:foreign-key :holding-company-structure/entityId))
+
+  (relation :holding-company-structure/beneficialOwnershipVerificationInformsDisburseme
+    (:from :holding-company-structure/BeneficialOwnershipVerification)
+    (:to :holding-company-structure/DistributionDisbursement)
+    (:foreign-key :holding-company-structure/entityId))
+
+  (relation :holding-company-structure/ownershipStructureChangeAffectsEquityPosition
+    (:from :holding-company-structure/OwnershipStructureChange)
+    (:to :holding-company-structure/SubsidiaryEquityPosition)
+    (:foreign-key :holding-company-structure/entityId))
+
+  (relation :holding-company-structure/ownershipStructureChangeRequiresDisclosure
+    (:from :holding-company-structure/OwnershipStructureChange)
+    (:to :holding-company-structure/OwnershipStructureDisclosure)
+    (:foreign-key :holding-company-structure/entityId))
+
+  (action :holding-company-structure/register-subsidiary-equity-position
+    (:target :holding-company-structure/SubsidiaryEquityPosition)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new subsidiary equity position record with initial ownership details and acquisition data."))
+
+  (action :holding-company-structure/file-ownership-structure-disclosure
+    (:target :holding-company-structure/OwnershipStructureDisclosure)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submits a formal ownership structure disclosure record for the holding company."))
+
+  (action :holding-company-structure/perform-beneficial-ownership-screening
+    (:target :holding-company-structure/BeneficialOwnershipVerification)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a beneficial ownership verification screening against regulatory thresholds."))
+
+  (action :holding-company-structure/approve-distribution-disbursement
+    (:target :holding-company-structure/DistributionDisbursement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Approves a pending distribution disbursement for payment to equity holders."))
+
+  (action :holding-company-structure/record-ownership-structure-change
+    (:target :holding-company-structure/OwnershipStructureChange)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Logs a new ownership structure change event with before/after percentage details."))
+
+)
