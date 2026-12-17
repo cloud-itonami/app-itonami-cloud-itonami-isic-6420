@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { OwnershipStructureDisclosure } from './OwnershipStructureDisclosure.js';
-import type { OwnershipStructureChange } from './OwnershipStructureChange.js';
+import type { Isic6420ConceptNode } from './Isic6420ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,40 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace SubsidiaryEquityPosition {
+export namespace Isic6420CrosswalkEdge {
   export type PropertyKeys =
-    | 'acquisitionCost'
-    | 'acquisitionDate'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPubliclyTraded'
-    | 'ownershipPercentage'
-    | 'shareClass'
-    | 'subsidiaryName'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly changeRecord: $SingleLinkAccessor<OwnershipStructureChange>;
-    readonly equityPositions: OwnershipStructureDisclosure.ObjectSet;
+    readonly sourceConcept: $SingleLinkAccessor<Isic6420ConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AcquisitionCost'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly acquisitionCost: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AcquisitionDate'
+     *   display name: 'ConceptNodeId'
      */
-    readonly acquisitionDate: $PropType['timestamp'] | undefined;
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -59,15 +58,15 @@ export namespace SubsidiaryEquityPosition {
     /**
      *   property status: active
      *
-     *   display name: 'EgressPermitted'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly egressPermitted: $PropType['boolean'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EgressPermitted'
      */
-    readonly entityId: $PropType['string'];
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -83,27 +82,33 @@ export namespace SubsidiaryEquityPosition {
     /**
      *   property status: active
      *
-     *   display name: 'IsPubliclyTraded'
+     *   display name: 'MappingRelation'
      */
-    readonly isPubliclyTraded: $PropType['boolean'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OwnershipPercentage'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly ownershipPercentage: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ShareClass'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly shareClass: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubsidiaryName'
+     *   display name: 'TargetConceptCode'
      */
-    readonly subsidiaryName: $PropType['string'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -119,35 +124,35 @@ export namespace SubsidiaryEquityPosition {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<SubsidiaryEquityPosition, SubsidiaryEquityPosition.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic6420CrosswalkEdge, Isic6420CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SubsidiaryEquityPosition.Props = keyof SubsidiaryEquityPosition.Props,
-  > = $Osdk.Instance<SubsidiaryEquityPosition, OPTIONS, K>;
+    K extends keyof Isic6420CrosswalkEdge.Props = keyof Isic6420CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isic6420CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SubsidiaryEquityPosition.Props = keyof SubsidiaryEquityPosition.Props,
+    K extends keyof Isic6420CrosswalkEdge.Props = keyof Isic6420CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface SubsidiaryEquityPosition extends $ObjectTypeDefinition {
+export interface Isic6420CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'SubsidiaryEquityPosition';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic6420CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: SubsidiaryEquityPosition.ObjectSet;
-    props: SubsidiaryEquityPosition.Props;
-    linksType: SubsidiaryEquityPosition.Links;
-    strictProps: SubsidiaryEquityPosition.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'SubsidiaryEquityPosition';
-    description: 'A recorded equity stake held by the holding company in a subsidiary entity, including share class, percentage, and acquisition details.';
-    displayName: 'Subsidiary Equity Position';
+    objectSet: Isic6420CrosswalkEdge.ObjectSet;
+    props: Isic6420CrosswalkEdge.Props;
+    linksType: Isic6420CrosswalkEdge.Links;
+    strictProps: Isic6420CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isic6420CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISIC-6420 concepts to external registries.';
+    displayName: 'ISIC-6420 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,31 +160,30 @@ export interface SubsidiaryEquityPosition extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      changeRecord: $ObjectMetadata.Link<OwnershipStructureChange, false>;
-      equityPositions: $ObjectMetadata.Link<OwnershipStructureDisclosure, true>;
+      sourceConcept: $ObjectMetadata.Link<Isic6420ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AcquisitionCost'
+       *   display name: 'CanonicalTargetId'
        */
-      acquisitionCost: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AcquisitionDate'
+       *   display name: 'ConceptNodeId'
        */
-      acquisitionDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,15 +193,15 @@ export interface SubsidiaryEquityPosition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EgressPermitted'
+       *   display name: 'CrosswalkEdgeId'
        */
-      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EgressPermitted'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,27 +217,33 @@ export interface SubsidiaryEquityPosition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPubliclyTraded'
+       *   display name: 'MappingRelation'
        */
-      isPubliclyTraded: $PropertyDef<'boolean', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OwnershipPercentage'
+       *   display name: 'OntologyVerificationState'
        */
-      ownershipPercentage: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ShareClass'
+       *   display name: 'RepositoryAnchorId'
        */
-      shareClass: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubsidiaryName'
+       *   display name: 'TargetConceptCode'
        */
-      subsidiaryName: $PropertyDef<'string', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -247,21 +257,21 @@ export interface SubsidiaryEquityPosition extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.SubsidiaryEquityPosition';
+    rid: 'ri.Isic6420CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const SubsidiaryEquityPosition = {
+export const Isic6420CrosswalkEdge = {
   type: 'object',
-  apiName: 'SubsidiaryEquityPosition',
+  apiName: 'Isic6420CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.SubsidiaryEquityPosition',
+    rid: 'ri.Isic6420CrosswalkEdge',
   },
-} satisfies SubsidiaryEquityPosition & { internalDoNotUseMetadata: { rid: string } } as SubsidiaryEquityPosition;
+} satisfies Isic6420CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isic6420CrosswalkEdge;

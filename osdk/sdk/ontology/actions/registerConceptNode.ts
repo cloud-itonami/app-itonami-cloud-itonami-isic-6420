@@ -8,23 +8,29 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace recordOwnershipStructureChange {
+export namespace registerConceptNode {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    affectedEntityName: {
-      displayName: 'AffectedEntityName';
+    canonicalLabel: {
+      displayName: 'CanonicalLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    changeDate: {
-      displayName: 'ChangeDate';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    classificationCode: {
+      displayName: 'ClassificationCode';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
     };
-    changeType: {
-      displayName: 'ChangeType';
+    conceptNodeId: {
+      displayName: 'ConceptNodeId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -41,12 +47,6 @@ export namespace recordOwnershipStructureChange {
       nullable: false;
       type: 'boolean';
     };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -59,23 +59,35 @@ export namespace recordOwnershipStructureChange {
       nullable: false;
       type: 'string';
     };
-    newPercentage: {
-      displayName: 'NewPercentage';
+    hierarchyDepth: {
+      displayName: 'HierarchyDepth';
       multiplicity: false;
-      nullable: true;
-      type: 'double';
+      nullable: false;
+      type: 'integer';
     };
-    previousPercentage: {
-      displayName: 'PreviousPercentage';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
-    requiresFiling: {
-      displayName: 'RequiresFiling';
+    parentConceptCode: {
+      displayName: 'ParentConceptCode';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    schemeEntryId: {
+      displayName: 'SchemeEntryId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,30 +104,34 @@ export namespace recordOwnershipStructureChange {
   };
 
   /**
-   * Logs a new ownership structure change event with before/after percentage details.
+   * Deterministically register a ISIC-6420 concept node from the official codebook.
    */
   export interface Params {
-    readonly affectedEntityName: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalLabel: ActionParam.PrimitiveType<'string'>;
 
-    readonly changeDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly changeType: ActionParam.PrimitiveType<'string'>;
+    readonly classificationCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly conceptNodeId: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly newPercentage?: ActionParam.PrimitiveType<'double'> | null;
+    readonly hierarchyDepth: ActionParam.PrimitiveType<'integer'>;
 
-    readonly previousPercentage?: ActionParam.PrimitiveType<'double'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly requiresFiling?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly parentConceptCode?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly schemeEntryId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,69 +141,71 @@ export namespace recordOwnershipStructureChange {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Logs a new ownership structure change event with before/after percentage details.
+     * Deterministically register a ISIC-6420 concept node from the official codebook.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: recordOwnershipStructureChange.Params,
+      args: registerConceptNode.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<recordOwnershipStructureChange.Params>,
+      args: ReadonlyArray<registerConceptNode.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Logs a new ownership structure change event with before/after percentage details.
+ * Deterministically register a ISIC-6420 concept node from the official codebook.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} affectedEntityName
- * @param {ActionParam.PrimitiveType<"timestamp">} changeDate
- * @param {ActionParam.PrimitiveType<"string">} changeType
+ * @param {ActionParam.PrimitiveType<"string">} canonicalLabel
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} classificationCode
+ * @param {ActionParam.PrimitiveType<"string">} conceptNodeId
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} [newPercentage]
- * @param {ActionParam.PrimitiveType<"double">} [previousPercentage]
- * @param {ActionParam.PrimitiveType<"boolean">} [requiresFiling]
+ * @param {ActionParam.PrimitiveType<"integer">} hierarchyDepth
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [parentConceptCode]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [schemeEntryId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface recordOwnershipStructureChange extends ActionDefinition<recordOwnershipStructureChange.Signatures> {
+export interface registerConceptNode extends ActionDefinition<registerConceptNode.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'recordOwnershipStructureChange';
-    description: 'Logs a new ownership structure change event with before/after percentage details.';
-    displayName: 'Record Ownership Structure Change';
+    apiName: 'registerConceptNode';
+    description: 'Deterministically register a ISIC-6420 concept node from the official codebook.';
+    displayName: 'Register Concept Node';
     modifiedEntities: {
-      OwnershipStructureChange: {
+      Isic6420ConceptNode: {
         created: true;
         modified: false;
       };
     };
-    parameters: recordOwnershipStructureChange.ParamsDefinition;
-    rid: 'ri.action.record-ownership-structure-change';
+    parameters: registerConceptNode.ParamsDefinition;
+    rid: 'ri.action.register-concept-node';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'record-ownership-structure-change';
+    unsanitizedApiName: 'register-concept-node';
 
-    signatures: recordOwnershipStructureChange.Signatures;
+    signatures: registerConceptNode.Signatures;
   };
-  apiName: 'recordOwnershipStructureChange';
+  apiName: 'registerConceptNode';
   type: 'action';
-  unsanitizedApiName: 'record-ownership-structure-change';
+  unsanitizedApiName: 'register-concept-node';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const recordOwnershipStructureChange: recordOwnershipStructureChange = {
-  apiName: 'recordOwnershipStructureChange',
+export const registerConceptNode: registerConceptNode = {
+  apiName: 'registerConceptNode',
   type: 'action',
-  unsanitizedApiName: 'record-ownership-structure-change',
+  unsanitizedApiName: 'register-concept-node',
   osdkMetadata: $osdkMetadata,
 };
