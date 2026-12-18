@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,269 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objSubsidiaryEquityPosition = defineObject({
-  apiName: "SubsidiaryEquityPosition",
-  displayName: "Subsidiary Equity Position",
-  pluralDisplayName: "Subsidiary Equity Positions",
-  description: "A recorded equity stake held by the holding company in a subsidiary entity, including share class, percentage, and acquisition details.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objIsic6420SchemeEntry = defineObject({
+  apiName: "Isic6420SchemeEntry",
+  displayName: "ISIC-6420 Scheme Entry",
+  pluralDisplayName: "ISIC-6420 Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ISIC-6420).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    subsidiaryName: str(),
-    shareClass: str(),
-    ownershipPercentage: dbl(),
-    acquisitionDate: ts(),
-    acquisitionCost: dbl(),
-    isPubliclyTraded: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objOwnershipStructureDisclosure = defineObject({
-  apiName: "OwnershipStructureDisclosure",
-  displayName: "Ownership Structure Disclosure",
-  pluralDisplayName: "Ownership Structure Disclosures",
-  description: "A formal disclosure record documenting the full ownership chain and control relationships of the holding company.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIsic6420ConceptNode = defineObject({
+  apiName: "Isic6420ConceptNode",
+  displayName: "ISIC-6420 Concept Node",
+  pluralDisplayName: "ISIC-6420 Concept Nodes",
+  description: "Deterministic classification node implementing oac.SangyoKeizaiBunrui.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    disclosureDate: ts(),
-    disclosureLevel: str(),
-    ultimateBeneficialOwner: str(),
-    controlChainDepth: int(),
-    isComplete: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objBeneficialOwnershipVerification = defineObject({
-  apiName: "BeneficialOwnershipVerification",
-  displayName: "Beneficial Ownership Verification",
-  pluralDisplayName: "Beneficial Ownership Verifications",
-  description: "A screening record that verifies whether identified beneficial owners meet regulatory thresholds and reporting requirements.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIsic6420CrosswalkEdge = defineObject({
+  apiName: "Isic6420CrosswalkEdge",
+  displayName: "ISIC-6420 Crosswalk Edge",
+  pluralDisplayName: "ISIC-6420 Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ISIC-6420 concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    verificationDate: ts(),
-    screeningResult: str(),
-    thresholdPercentage: dbl(),
-    isVerified: bool(),
-    reviewerNotes: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objDistributionDisbursement = defineObject({
-  apiName: "DistributionDisbursement",
-  displayName: "Distribution Disbursement",
-  pluralDisplayName: "Distribution Disbursements",
-  description: "A record of dividend or distribution payments made from the holding company to its equity holders.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIsic6420Receipt = defineObject({
+  apiName: "Isic6420Receipt",
+  displayName: "ISIC-6420 Yataverse Receipt",
+  pluralDisplayName: "ISIC-6420 Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ISIC-6420.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    disbursementDate: ts(),
-    totalAmount: dbl(),
-    currencyCode: str(),
-    recipientCount: int(),
-    isApproved: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objOwnershipStructureChange = defineObject({
-  apiName: "OwnershipStructureChange",
-  displayName: "Ownership Structure Change",
-  pluralDisplayName: "Ownership Structure Changes",
-  description: "An event record capturing any change in the ownership structure of the holding company or its subsidiaries.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    changeDate: ts(),
-    changeType: str(),
-    affectedEntityName: str(),
-    previousPercentage: dbl(),
-    newPercentage: dbl(),
-    requiresFiling: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkSubsidiaryEquityPositionBelongsToDisclosure = defineLink({
-  apiName: "subsidiaryEquityPositionBelongsToDisclosure",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objSubsidiaryEquityPosition,
+    object: objIsic6420SchemeEntry,
     metadata: {
-      apiName: "equityPositions",
-      displayName: "equityPositions",
-      pluralDisplayName: "equityPositions",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objOwnershipStructureDisclosure,
+    object: objIsic6420ConceptNode,
     metadata: {
-      apiName: "disclosureRecord",
-      displayName: "disclosureRecord",
-      pluralDisplayName: "disclosureRecord",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkOwnershipStructureDisclosureTriggersVerification = defineLink({
-  apiName: "ownershipStructureDisclosureTriggersVerification",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objOwnershipStructureDisclosure,
+    object: objIsic6420ConceptNode,
     metadata: {
-      apiName: "verificationRecords",
-      displayName: "verificationRecords",
-      pluralDisplayName: "verificationRecords",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objBeneficialOwnershipVerification,
+    object: objIsic6420CrosswalkEdge,
     metadata: {
-      apiName: "disclosureRecord",
-      displayName: "disclosureRecord",
-      pluralDisplayName: "disclosureRecord",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkBeneficialOwnershipVerificationInformsDisburseme = defineLink({
-  apiName: "beneficialOwnershipVerificationInformsDisburseme",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objBeneficialOwnershipVerification,
+    object: objIsic6420SchemeEntry,
     metadata: {
-      apiName: "disbursements",
-      displayName: "disbursements",
-      pluralDisplayName: "disbursements",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDistributionDisbursement,
+    object: objIsic6420Receipt,
     metadata: {
-      apiName: "verificationRecord",
-      displayName: "verificationRecord",
-      pluralDisplayName: "verificationRecord",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkOwnershipStructureChangeAffectsEquityPosition = defineLink({
-  apiName: "ownershipStructureChangeAffectsEquityPosition",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "isic6420ToRepositoryAnchor",
   one: {
-    object: objOwnershipStructureChange,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "affectedPositions",
-      displayName: "affectedPositions",
-      pluralDisplayName: "affectedPositions",
+      apiName: "isic6420GovernedRecords",
+      displayName: "isic6420GovernedRecords",
+      pluralDisplayName: "isic6420GovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSubsidiaryEquityPosition,
+    object: objIsic6420SchemeEntry,
     metadata: {
-      apiName: "changeRecord",
-      displayName: "changeRecord",
-      pluralDisplayName: "changeRecord",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkOwnershipStructureChangeRequiresDisclosure = defineLink({
-  apiName: "ownershipStructureChangeRequiresDisclosure",
+export const linkToCanonicalParent = defineLink({
+  apiName: "isic6420ToCanonicalParent",
   one: {
-    object: objOwnershipStructureChange,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "requiredDisclosures",
-      displayName: "requiredDisclosures",
-      pluralDisplayName: "requiredDisclosures",
+      apiName: "isic6420SchemeItems",
+      displayName: "isic6420SchemeItems",
+      pluralDisplayName: "isic6420SchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objOwnershipStructureDisclosure,
+    object: objIsic6420SchemeEntry,
     metadata: {
-      apiName: "changeRecord",
-      displayName: "changeRecord",
-      pluralDisplayName: "changeRecord",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionRegisterSubsidiaryEquityPosition = defineCreateObjectAction({
-  objectType: objSubsidiaryEquityPosition,
-  apiName: "register-subsidiary-equity-position",
-  displayName: "Register Subsidiary Equity Position",
-  description: "Creates a new subsidiary equity position record with initial ownership details and acquisition data.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objIsic6420SchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ISIC-6420 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    subsidiaryName: reqStr(),
-    shareClass: reqStr(),
-    ownershipPercentage: reqDbl(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -300,17 +363,17 @@ export const actionRegisterSubsidiaryEquityPosition = defineCreateObjectAction({
   },
 });
 
-export const actionFileOwnershipStructureDisclosure = defineCreateObjectAction({
-  objectType: objOwnershipStructureDisclosure,
-  apiName: "file-ownership-structure-disclosure",
-  displayName: "File Ownership Structure Disclosure",
-  description: "Submits a formal ownership structure disclosure record for the holding company.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objIsic6420ConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ISIC-6420 concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    disclosureDate: reqTs(),
-    disclosureLevel: reqStr(),
-    ultimateBeneficialOwner: reqStr(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -319,55 +382,17 @@ export const actionFileOwnershipStructureDisclosure = defineCreateObjectAction({
   },
 });
 
-export const actionPerformBeneficialOwnershipScreening = defineCreateObjectAction({
-  objectType: objBeneficialOwnershipVerification,
-  apiName: "perform-beneficial-ownership-screening",
-  displayName: "Perform Beneficial Ownership Screening",
-  description: "Initiates a beneficial ownership verification screening against regulatory thresholds.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objIsic6420CrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ISIC-6420.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    verificationDate: reqTs(),
-    screeningResult: reqStr(),
-    thresholdPercentage: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionApproveDistributionDisbursement = defineCreateObjectAction({
-  objectType: objDistributionDisbursement,
-  apiName: "approve-distribution-disbursement",
-  displayName: "Approve Distribution Disbursement",
-  description: "Approves a pending distribution disbursement for payment to equity holders.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    disbursementDate: reqTs(),
-    totalAmount: reqDbl(),
-    currencyCode: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRecordOwnershipStructureChange = defineCreateObjectAction({
-  objectType: objOwnershipStructureChange,
-  apiName: "record-ownership-structure-change",
-  displayName: "Record Ownership Structure Change",
-  description: "Logs a new ownership structure change event with before/after percentage details.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    changeDate: reqTs(),
-    changeType: reqStr(),
-    affectedEntityName: reqStr(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
